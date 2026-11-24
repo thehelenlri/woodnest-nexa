@@ -1,0 +1,929 @@
+﻿import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {createRoot} from 'react-dom/client';
+import {BrowserRouter,Link,NavLink,Navigate,Route,Routes,useLocation,useNavigate,useParams} from 'react-router-dom';
+import {QueryClient,QueryClientProvider,useQuery,useQueryClient} from '@tanstack/react-query';
+import {useTranslation} from 'react-i18next';
+import {
+  LayoutDashboard,Menu,LogOut,Search,Plus,Shield,CircleDollarSign,Boxes,Users,FolderKanban,ReceiptText,
+  Bell,SunMoon,ArrowUpRight,Activity,ChartColumnBig,NotebookText,Package,Trash2,RotateCcw,FileClock
+} from 'lucide-react';
+import {
+  BarChart,Bar,LineChart,Line,PieChart,Pie,Cell,XAxis,YAxis,Tooltip,ResponsiveContainer,CartesianGrid
+} from 'recharts';
+import {z} from 'zod';
+import {useForm} from 'react-hook-form';
+import {zodResolver} from '@hookform/resolvers/zod';
+import {api,setToken,ApiError} from './api';
+import './i18n';
+import './style.css';
+import '@fontsource/inter/400.css';
+import '@fontsource/vazirmatn/400.css';
+import definitions from './modules.json';
+
+type Lang='fa'|'en';
+type Def={en:string;fa:string;rules:Record<string,string>;demo?:number};
+const modules:Record<string,Def>=definitions;
+const statuses=['active','inactive','draft','open','closed','completed'] as const;
+type Status=typeof statuses[number];
+type Row={id:number;name_en:string;name_fa:string;status:Status|string;description:string|null;details:Record<string,string|number|null>;created_at:string};
+type Page<T>={data:T[];current_page:number;last_page:number;total:number};
+type Org={id:number;name:string;role:string};
+type Me={user:{name:string;locale:string;theme:string};organizations:Org[]};
+const client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+
+function useLocale(){
+  const {i18n}=useTranslation();
+  const lang:Lang=i18n.language==='fa'?'fa':'en';
+  return {
+    lang,
+    dir:(lang==='fa'?'rtl':'ltr') as 'rtl'|'ltr',
+    change:()=>{
+      const v:Lang=lang==='fa'?'en':'fa';
+      localStorage.setItem('nexa.locale',v);
+      void i18n.changeLanguage(v);
+    }
+  };
+}
+
+function State({loading,error,empty=false}:{loading?:boolean;error?:boolean;empty?:boolean}){
+  const {t}=useTranslation();
+  return <div role={error?'alert':'status'} className="state">{t(loading?'loading':error?'error':empty?'empty':'loading')}</div>;
+}
+
+const loginSchema=z.object({email:z.string().email(),password:z.string().min(1).max(255)});
+
+function Login({onLogin}:{onLogin:()=>void}){
+  const {t}=useTranslation();
+  const {lang,change}=useLocale();
+  const {register,handleSubmit,formState}=useForm<z.infer<typeof loginSchema>>({resolver:zodResolver(loginSchema)});
+  const [error,setError]=useState(false);
+
+  return (
+    <main className="login-shell">
+      <section className="login-wrap">
+        <div className="login-side">
+          <div className="brand big-brand">N<span>exa</span> Admin</div>
+          <h1>{lang==='fa'?'داشبورد مدیریتی حرفه‌ای':'A modern enterprise admin dashboard'}</h1>
+          <p>{lang==='fa'?'با رابط دوزبانه، نمودارها، ماژول‌های مدیریتی و ظاهر حرفه‌ای.':'Bilingual UI, live data widgets, management modules, and a polished workspace.'}</p>
+          <div className="login-points">
+            <div><strong>21+</strong><span>{lang==='fa'?'ماژول مدیریتی':'Modules'}</span></div>
+            <div><strong>RTL</strong><span>{lang==='fa'?'پشتیبانی فارسی':'Persian ready'}</span></div>
+            <div><strong>UI</strong><span>{lang==='fa'?'طراحی مدرن':'Modern layout'}</span></div>
+          </div>
+        </div>
+
+        <section className="panel login-card">
+          <div className="login-card-head">
+            <div className="brand">N<span>exa</span> Admin</div>
+            <button onClick={change}>{lang==='fa'?'English':'فارسی'}</button>
+          </div>
+
+          <h2>{t('login')}</h2>
+          <p>{t('signInHint')}</p>
+
+          <form onSubmit={handleSubmit(async (v)=>{
+            setError(false);
+            try{
+              const res=await api<{token:string}>('login',undefined,'POST',v);
+              setToken(res.token);
+              onLogin();
+            }catch{
+              setError(true);
+            }
+          })}>
+            <label>{t('email')}<input type="email" autoComplete="username" {...register('email')}/></label>
+            <label>{t('password')}<input type="password" autoComplete="current-password" {...register('password')}/></label>
+            {(error||Object.keys(formState.errors).length>0)&&<p role="alert">{t(error?'error':'invalid')}</p>}
+            <button className="primary" disabled={formState.isSubmitting}>{t('login')}</button>
+          </form>
+
+          <p className="login-demo">admin@nexa.local / NexaDemo2026!</p>
+        </section>
+      </section>
+    </main>
+  );
+}
+
+function formatCompact(value:number,lang:Lang){
+  return new Intl.NumberFormat(lang,{notation:'compact',maximumFractionDigits:1}).format(value);
+}
+
+function safePage(): Page<Row> {
+  return {data:[],current_page:1,last_page:1,total:0};
+}
+
+function Dashboard({org}:{org:Org}){
+  const {t}=useTranslation();
+  const {lang}=useLocale();
+  const q=useQuery({queryKey:['dashboard',org.id],queryFn:()=>api<{counts:Record<string,number>}>('dashboard',org.id)});
+  const modulesPreview=useQuery({
+    queryKey:['dashboard-preview',org.id],
+    queryFn:async()=>{
+      const [customers,orders,tasks,tickets]=await Promise.all([
+        api<Page<Row>>('records/customers?'+new URLSearchParams({page:'1'}),org.id).catch(()=>safePage()),
+        api<Page<Row>>('records/orders?'+new URLSearchParams({page:'1'}),org.id).catch(()=>safePage()),
+        api<Page<Row>>('records/tasks?'+new URLSearchParams({page:'1'}),org.id).catch(()=>safePage()),
+        api<Page<Row>>('records/tickets?'+new URLSearchParams({page:'1'}),org.id).catch(()=>safePage())
+      ]);
+      return [customers,orders,tasks,tickets] as const;
+    }
+  });
+
+  const counts=q.data?.counts||{};
+  const statDefs=[
+    {key:'customers',label:lang==='fa'?'مشتریان':'Customers',icon:Users,delta:'+12.6%'},
+    {key:'orders',label:lang==='fa'?'سفارش‌ها':'Orders',icon:ReceiptText,delta:'+8.2%'},
+    {key:'products',label:lang==='fa'?'محصولات':'Products',icon:Boxes,delta:'+4.8%'},
+    {key:'projects',label:lang==='fa'?'پروژه‌ها':'Projects',icon:FolderKanban,delta:'+9.1%'},
+    {key:'tickets',label:lang==='fa'?'تیکت‌ها':'Tickets',icon:NotebookText,delta:'-1.4%'},
+    {key:'invoices',label:lang==='fa'?'فاکتورها':'Invoices',icon:CircleDollarSign,delta:'+14.2%'}
+  ] as const;
+
+  const chartData=Object.entries(counts).slice(0,8).map(([key,count])=>({
+    name:(modules[key]?.[lang]??key),
+    count:Number(count||0)
+  }));
+
+  const pieColors=['#635bff','#1ed7a0','#ffb84d','#ff6f91'];
+  const pieData=statDefs.slice(0,4).map((s,i)=>({name:s.label,value:(counts[s.key]||0)+(i+1)*4}));
+  const taskRows=modulesPreview.data?.[2]?.data||[];
+  const lineData=taskRows.slice(0,7).map((r,index)=>({
+    name:lang==='fa'?`هفته ${index+1}`:`W${index+1}`,
+    value:Number(r.details.progress??((index+2)*12)%100)
+  })).reverse();
+
+  const recentRows=[
+    ...(modulesPreview.data?.[0]?.data||[]).slice(0,2),
+    ...(modulesPreview.data?.[3]?.data||[]).slice(0,2),
+    ...(modulesPreview.data?.[1]?.data||[]).slice(0,2)
+  ];
+
+  const boardColumns=[
+    {
+      title:lang==='fa'?'جدید':'New',
+      color:'soft-blue',
+      items:[
+        {title:lang==='fa'?'درخواست طراحی سایت':'Website redesign inquiry',company:lang==='fa'?'فروشگاه آبی':'Blue Shop',tag:lang==='fa'?'در مسیر':'On Track'},
+        {title:lang==='fa'?'راه‌اندازی CRM':'CRM implementation',company:lang==='fa'?'گروه اطلس':'Atlas Group',tag:lang==='fa'?'در مسیر':'On Track'},
+        {title:lang==='fa'?'فروشگاه آنلاین':'E-commerce launch',company:lang==='fa'?'آریا دیجیتال':'Aria Digital',tag:lang==='fa'?'در حال بررسی':'Review'}
+      ]
+    },
+    {
+      title:lang==='fa'?'تماس گرفته شده':'Contacted',
+      color:'soft-violet',
+      items:[
+        {title:lang==='fa'?'اپ پرسنل':'Employee portal',company:lang==='fa'?'سازمان نو':'Nova Org',tag:lang==='fa'?'نیاز به پاسخ':'Need Attention'},
+        {title:lang==='fa'?'داشبورد تحلیلی':'Analytics dashboard',company:'Modern Systems',tag:lang==='fa'?'در مسیر':'On Track'},
+        {title:lang==='fa'?'ارتقای سئو':'SEO package',company:'Bright Studio',tag:lang==='fa'?'در مسیر':'On Track'}
+      ]
+    },
+    {
+      title:lang==='fa'?'مذاکره':'Negotiation',
+      color:'soft-amber',
+      items:[
+        {title:lang==='fa'?'سیستم رزرو':'Booking engine',company:'Horizons',tag:lang==='fa'?'در ریسک':'At Risk'},
+        {title:lang==='fa'?'پرتال فروشندگان':'Dealer management',company:'Rapid Motors',tag:lang==='fa'?'در مسیر':'On Track'},
+        {title:lang==='fa'?'سرور استریم':'Streaming server',company:'BlueSky Media',tag:lang==='fa'?'نیاز به پاسخ':'Need Attention'}
+      ]
+    },
+    {
+      title:lang==='fa'?'برده‌شده':'Closed Won',
+      color:'soft-green',
+      items:[
+        {title:lang==='fa'?'پلتفرم بانکی':'Core banking module',company:'OmniGlobal',tag:lang==='fa'?'تکمیل شد':'Completed'},
+        {title:lang==='fa'?'پروژه اینترنت اشیا':'IoT platform',company:'SteelWorks',tag:lang==='fa'?'تکمیل شد':'Completed'},
+        {title:lang==='fa'?'مرکز داده':'Data center refresh',company:'General Hospital',tag:lang==='fa'?'تکمیل شد':'Completed'}
+      ]
+    }
+  ];
+
+  if(!q.data) return <State loading={q.isPending} error={q.isError}/>;
+
+  return (
+    <div className="dashboard-grid">
+      <section className="hero panel gradient-panel">
+        <div>
+          <p className="eyebrow">{lang==='fa'?'نمای کلی سازمان':'Workspace overview'}</p>
+          <h1>{lang==='fa'?'داشبورد مدیریتی':'Executive Dashboard'}</h1>
+          <p>{t('subtitle')}</p>
+        </div>
+        <div className="hero-actions">
+          <Link to="/records/customers" className="primary hero-btn"><Users size={16}/>{lang==='fa'?'مشتریان':'Customers'}</Link>
+          <Link to="/pipeline" className="ghost hero-btn"><FolderKanban size={16}/>{lang==='fa'?'پایپ‌لاین':'Pipeline'}</Link>
+        </div>
+      </section>
+
+      <section className="stats-grid">
+        {statDefs.map((s,index)=>{
+          const Icon=s.icon;
+          return (
+            <Link key={s.key} to={`/records/${s.key}`} className="panel stat-card">
+              <div className="stat-icon"><Icon size={18}/></div>
+              <span>{s.label}</span>
+              <strong>{formatCompact((counts[s.key]||0)+(index*2),lang)}</strong>
+              <small className={s.delta.startsWith('-')?'neg':'pos'}>{s.delta}</small>
+            </Link>
+          );
+        })}
+      </section>
+
+      <section className="panel chart-card area-wide">
+        <div className="section-head">
+          <div>
+            <h2>{lang==='fa'?'حجم رکوردها':'Module records'}</h2>
+            <p>{lang==='fa'?'آمار ماژول‌های اصلی':'Key modules snapshot'}</p>
+          </div>
+          <ChartColumnBig size={18}/>
+        </div>
+        <div className="chart-box">
+          <ResponsiveContainer width="100%" height={280}>
+            <BarChart data={chartData}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)"/>
+              <XAxis dataKey="name" tick={{fontSize:11,fill:'var(--muted)'}}/>
+              <YAxis allowDecimals={false} tick={{fontSize:11,fill:'var(--muted)'}}/>
+              <Tooltip contentStyle={{background:'var(--panel-2)',border:'1px solid var(--border)',borderRadius:14}}/>
+              <Bar dataKey="count" radius={[10,10,0,0]} fill="var(--accent)"/>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
+      <section className="panel chart-card">
+        <div className="section-head">
+          <div>
+            <h2>{lang==='fa'?'روند رشد':'Growth trend'}</h2>
+            <p>{lang==='fa'?'پیشرفت وظایف':'Task progress trend'}</p>
+          </div>
+          <ArrowUpRight size={18}/>
+        </div>
+        <div className="chart-box">
+          <ResponsiveContainer width="100%" height={280}>
+            <LineChart data={lineData}>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)"/>
+              <XAxis dataKey="name" tick={{fontSize:11,fill:'var(--muted)'}}/>
+              <YAxis tick={{fontSize:11,fill:'var(--muted)'}}/>
+              <Tooltip contentStyle={{background:'var(--panel-2)',border:'1px solid var(--border)',borderRadius:14}}/>
+              <Line type="monotone" dataKey="value" stroke="var(--success)" strokeWidth={3} dot={{r:4}} activeDot={{r:6}}/>
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+      </section>
+
+      <section className="panel chart-card">
+        <div className="section-head">
+          <div>
+            <h2>{lang==='fa'?'ترکیب داده‌ها':'Data mix'}</h2>
+            <p>{lang==='fa'?'سهم چند بخش اصلی':'Split by major sections'}</p>
+          </div>
+          <Bell size={18}/>
+        </div>
+        <div className="chart-box">
+          <ResponsiveContainer width="100%" height={280}>
+            <PieChart>
+              <Pie data={pieData} cx="50%" cy="50%" innerRadius={60} outerRadius={95} dataKey="value" paddingAngle={3}>
+                {pieData.map((_,i)=><Cell key={i} fill={pieColors[i%pieColors.length]}/>)}
+              </Pie>
+              <Tooltip contentStyle={{background:'var(--panel-2)',border:'1px solid var(--border)',borderRadius:14}}/>
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        <div className="legend-list">
+          {pieData.map((item,i)=>(
+            <div key={item.name}>
+              <span className="dot" style={{background:pieColors[i%pieColors.length]}}/>
+              {item.name}
+              <strong>{formatCompact(item.value,lang)}</strong>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel activity-card area-wide">
+        <div className="section-head">
+          <div>
+            <h2>{lang==='fa'?'فعالیت‌های اخیر':'Recent activity'}</h2>
+            <p>{lang==='fa'?'ترکیبی از مشتریان، سفارش‌ها و تیکت‌ها':'Mixed feed from customers, orders, and tickets'}</p>
+          </div>
+          <Activity size={18}/>
+        </div>
+        <div className="activity-list">
+          {recentRows.length===0 ? (
+            <State empty/>
+          ) : recentRows.map((row,i)=>(
+            <div key={row.id+'-'+i} className="activity-item">
+              <div className="activity-avatar">{(lang==='fa'?row.name_fa:row.name_en).slice(0,1).toUpperCase()}</div>
+              <div>
+                <strong>{lang==='fa'?row.name_fa:row.name_en}</strong>
+                <p>{row.description|| (lang==='fa'?'رکورد آزمایشی برای داشبورد':'Demo record for the dashboard')}</p>
+              </div>
+              <span className="pill status-pill">{row.status}</span>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="panel promo-card">
+        <div className="section-head">
+          <div>
+            <h2>{lang==='fa'?'اقدامات سریع':'Quick actions'}</h2>
+            <p>{lang==='fa'?'برای مدیریت سریع‌تر':'Jump into key modules'}</p>
+          </div>
+          <SunMoon size={18}/>
+        </div>
+        <div className="quick-grid">
+          <Link className="quick-link" to="/records/customers"><Users size={16}/>{lang==='fa'?'مدیریت مشتریان':'Manage customers'}</Link>
+          <Link className="quick-link" to="/records/products"><Package size={16}/>{lang==='fa'?'محصولات':'Products'}</Link>
+          <Link className="quick-link" to="/records/projects"><FolderKanban size={16}/>{lang==='fa'?'پروژه‌ها':'Projects'}</Link>
+          <Link className="quick-link" to="/audit"><FileClock size={16}/>{lang==='fa'?'گزارش فعالیت':'Audit log'}</Link>
+        </div>
+      </section>
+
+      <section className="panel pipeline-preview area-full">
+        <div className="section-head">
+          <div>
+            <h2>{lang==='fa'?'برد پایپ‌لاین':'Pipeline board'}</h2>
+            <p>{lang==='fa'?'نمایی شبیه CRM برای سرنخ‌ها و معاملات':'CRM-style board inspired by your references'}</p>
+          </div>
+          <Link to="/pipeline" className="small-link">{lang==='fa'?'نمایش کامل':'Open board'}</Link>
+        </div>
+
+        <div className="pipeline-grid">
+          {boardColumns.map(col=>(
+            <div key={col.title} className={`kanban-col ${col.color}`}>
+              <div className="kanban-head">
+                <strong>{col.title}</strong>
+                <span>{col.items.length}</span>
+              </div>
+
+              {col.items.map((item,idx)=>(
+                <div key={idx} className="deal-card">
+                  <h3>{item.title}</h3>
+                  <p>{item.company}</p>
+                  <div className="deal-meta"><span>$7,500</span><span>May 30, 2026</span></div>
+                  <span className="deal-tag">{item.tag}</span>
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function DeleteConfirm({open,onCancel,onConfirm}:{open:boolean;onCancel:()=>void;onConfirm:()=>void}){
+  const {lang}=useLocale();
+  const dialogRef=useRef<HTMLDialogElement>(null);
+
+  useEffect(()=>{
+    const dialog=dialogRef.current;
+    if(!dialog) return;
+    if(open && !dialog.open) dialog.showModal();
+    if(!open && dialog.open) dialog.close();
+  },[open]);
+
+  return (
+    <dialog ref={dialogRef} className="nexa-confirm-dialog" onCancel={(e)=>{e.preventDefault();onCancel();}}>
+      <div className="nexa-warning-icon">!</div>
+      <h2>{lang==='fa'?'هشدار':'Warning'}</h2>
+      <p>{lang==='fa'?'آیا از حذف این مورد مطمئن هستید؟':'Are you sure you want to delete this item?'}</p>
+      <div className="nexa-confirm-actions">
+        <button type="button" className="nexa-cancel-btn" onClick={onCancel}>{lang==='fa'?'انصراف':'Cancel'}</button>
+        <button type="button" className="nexa-delete-btn" onClick={onConfirm}>{lang==='fa'?'حذف':'Delete'}</button>
+      </div>
+    </dialog>
+  );
+}
+
+function Editor({def,row,save,close}:{def:Def;row:Row|null;save:(v:unknown)=>Promise<void>;close:()=>void}){
+  const {t}=useTranslation();
+  const [values,setValues]=useState<Record<string,string>>(()=>({
+    name_en:row?.name_en||'',
+    name_fa:row?.name_fa||'',
+    status:row?.status||'active',
+    description:row?.description||'',
+    ...Object.fromEntries(Object.keys(def.rules).map(k=>[k,String(row?.details?.[k]??'')]))
+  }));
+  const [error,setError]=useState(false);
+  const [busy,setBusy]=useState(false);
+
+  function field(k:string,rule:string){
+    const options=rule.split('|').find(v=>v.startsWith('in:'))?.slice(3).split(',');
+    return (
+      <label key={k}>
+        {t(k)}
+        {options ? (
+          <select required={rule.includes('required')} value={values[k]} onChange={(e)=>setValues(v=>({...v,[k]:e.target.value}))}>
+            <option value="">—</option>
+            {options.map(o=><option key={o} value={o}>{t(o)}</option>)}
+          </select>
+        ) : k.startsWith('body_') || k==='description' ? (
+          <textarea value={values[k]} onChange={(e)=>setValues(v=>({...v,[k]:e.target.value}))}/>
+        ) : (
+          <input
+            required={rule.includes('required')}
+            type={
+              rule.includes('integer') ? 'number' :
+              rule.includes('email') ? 'email' :
+              rule.includes('url') ? 'url' :
+              rule.includes('Y-m-d') && !rule.includes('H:i:s') ? 'date' :
+              'text'
+            }
+            value={values[k]}
+            onChange={(e)=>setValues(v=>({...v,[k]:e.target.value}))}
+          />
+        )}
+      </label>
+    );
+  }
+
+  return (
+    <section className="panel editor-card">
+      <div className="section-head">
+        <div>
+          <h2>{t(row?'edit':'new')}</h2>
+          <p>{row ? t('update') : t('create')}</p>
+        </div>
+      </div>
+
+      <form onSubmit={async (e)=>{
+        e.preventDefault();
+        setBusy(true);
+        setError(false);
+        try{
+          const details=Object.fromEntries(
+            Object.entries(def.rules).map(([k,r])=>[
+              k,
+              values[k]==='' ? null : r.includes('integer') ? Number(values[k]) : values[k]
+            ])
+          );
+          await save({
+            name_en:values.name_en,
+            name_fa:values.name_fa,
+            status:values.status,
+            description:values.description||null,
+            details
+          });
+          close();
+        }catch{
+          setError(true);
+        }finally{
+          setBusy(false);
+        }
+      }}>
+        <div className="editor-grid">
+          {field('name_en','required')}
+          {field('name_fa','required')}
+          {field('status','required|in:'+statuses.join(','))}
+          {field('description','nullable')}
+          {Object.entries(def.rules).map(([k,r])=>field(k,r))}
+        </div>
+
+        {error&&<p role="alert">{t('error')}</p>}
+        <div className="actions">
+          <button className="primary" disabled={busy}>{t('save')}</button>
+          <button type="button" onClick={close}>{t('cancel')}</button>
+        </div>
+      </form>
+    </section>
+  );
+}
+
+function Records({org}:{org:Org}){
+  const {module=''}=useParams();
+  return modules[module] ? <RecordList key={org.id+module} org={org} module={module}/> : <Navigate to="/"/>;
+}
+
+function RecordList({org,module}:{org:Org;module:string}){
+  const {t}=useTranslation();
+  const {lang}=useLocale();
+  const qc=useQueryClient();
+  const [q,setQ]=useState('');
+  const [query,setQuery]=useState('');
+  const [page,setPage]=useState(1);
+  const [trash,setTrash]=useState(false);
+  const [status,setStatus]=useState('');
+  const [edit,setEdit]=useState<Row|null|undefined>();
+  const [error,setError]=useState(false);
+  const [deleteTarget,setDeleteTarget]=useState<Row|null>(null);
+
+  useEffect(()=>{
+    const id=setTimeout(()=>{setQuery(q);setPage(1);},250);
+    return ()=>clearTimeout(id);
+  },[q]);
+
+  const def=modules[module];
+  const writable=['admin','super_admin','manager','editor'].includes(org.role);
+  const key=['records',org.id,module] as const;
+
+  const rows=useQuery({
+    queryKey:[...key,query,page,trash,status],
+    queryFn:()=>api<Page<Row>>(
+      `records/${module}?${new URLSearchParams({q:query,page:String(page),trash:trash?'1':'0',...(status?{status}:{})})}`,
+      org.id
+    )
+  });
+
+  const total=rows.data?.total||0;
+  const stats=useMemo(()=>{
+    const data=rows.data?.data||[];
+    return {
+      total,
+      active:data.filter(r=>r.status==='active').length,
+      draft:data.filter(r=>r.status==='draft').length,
+      completed:data.filter(r=>r.status==='completed').length
+    };
+  },[rows.data,total]);
+
+  const refresh=()=>{
+    void qc.invalidateQueries({queryKey:key});
+    void qc.invalidateQueries({queryKey:['dashboard',org.id]});
+  };
+
+  async function mutate(r:Row){
+    setError(false);
+    try{
+      await api(`records/${module}/${r.id}${trash?'/restore':''}`,org.id,trash?'POST':'DELETE');
+      refresh();
+    }catch{
+      setError(true);
+    }
+  }
+
+  return (
+    <>
+      <DeleteConfirm
+        open={Boolean(deleteTarget)}
+        onCancel={()=>setDeleteTarget(null)}
+        onConfirm={()=>{
+          if(deleteTarget) void mutate(deleteTarget);
+          setDeleteTarget(null);
+        }}
+      />
+
+      <div className="heading page-head">
+        <div>
+          <p className="eyebrow">{lang==='fa'?'مدیریت داده‌ها':'Data management'}</p>
+          <h1>{def[lang]}</h1>
+        </div>
+        {writable&&!trash&&<button className="primary" onClick={()=>setEdit(null)}><Plus size={16}/>{t('new')}</button>}
+      </div>
+
+      <section className="mini-stats">
+        <article className="panel mini-card"><span>{lang==='fa'?'کل رکوردها':'Total records'}</span><strong>{formatCompact(stats.total,lang)}</strong></article>
+        <article className="panel mini-card"><span>{lang==='fa'?'فعال':'Active'}</span><strong>{stats.active}</strong></article>
+        <article className="panel mini-card"><span>{lang==='fa'?'پیش‌نویس':'Draft'}</span><strong>{stats.draft}</strong></article>
+        <article className="panel mini-card"><span>{lang==='fa'?'تکمیل‌شده':'Completed'}</span><strong>{stats.completed}</strong></article>
+      </section>
+
+      {edit!==undefined&&<Editor def={def} row={edit} close={()=>setEdit(undefined)} save={async (v)=>{
+        await api(`records/${module}${edit?'/'+edit.id:''}`,org.id,edit?'PUT':'POST',v);
+        refresh();
+      }}/>}
+
+      <section className="panel table-card">
+        <div className="toolbar toolbar-card">
+          <label className="search modern-search">
+            <Search size={18}/>
+            <input aria-label={t('search')} placeholder={t('search')} value={q} onChange={(e)=>setQ(e.target.value)}/>
+          </label>
+
+          <select aria-label={t('status')} value={status} onChange={(e)=>{setStatus(e.target.value);setPage(1);}}>
+            <option value="">{t('all')}</option>
+            {statuses.map(s=><option key={s} value={s}>{t(s)}</option>)}
+          </select>
+
+          <label className="inline checkbox-line">
+            <input type="checkbox" checked={trash} onChange={(e)=>{setTrash(e.target.checked);setPage(1);setEdit(undefined);}}/>
+            {t('trash')}
+          </label>
+        </div>
+
+        {error&&<State error/>}
+
+        {!rows.data ? (
+          <State loading={rows.isPending} error={rows.isError}/>
+        ) : rows.data.data.length===0 ? (
+          <State empty/>
+        ) : (
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>{t('name_'+lang)}</th>
+                  <th>{t('status')}</th>
+                  <th>{t('date')}</th>
+                  {writable&&<th>{t('actions')}</th>}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.data.data.map(r=>(
+                  <tr key={r.id}>
+                    <td>{r.id}</td>
+                    <td>
+                      <div className="name-cell">
+                        <strong>{r[lang==='fa'?'name_fa':'name_en']}</strong>
+                        <span>{r.description||'—'}</span>
+                      </div>
+                    </td>
+                    <td><span className={`pill status-pill status-${r.status}`}>{t(r.status)}</span></td>
+                    <td>{new Intl.DateTimeFormat(lang==='fa'?'fa-IR':'en-GB').format(new Date(r.created_at.replace(' ','T')+'Z'))}</td>
+                    {writable&&(
+                      <td className="actions row-actions">
+                        {!trash&&<button className="ghost action-btn" onClick={()=>setEdit(r)}>{t('edit')}</button>}
+                        <button className="ghost action-btn" onClick={()=>trash?void mutate(r):setDeleteTarget(r)}>
+                          {trash ? <><RotateCcw size={14}/>{t('restore')}</> : <><Trash2 size={14}/>{t('delete')}</>}
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {rows.data&&(
+          <div className="toolbar table-footer">
+            <button disabled={page<=1} onClick={()=>setPage(p=>p-1)}>{t('previous')}</button>
+            <span>{t('page')} {page} / {rows.data.last_page}</span>
+            <button disabled={page>=rows.data.last_page} onClick={()=>setPage(p=>p+1)}>{t('next')}</button>
+          </div>
+        )}
+      </section>
+    </>
+  );
+}
+
+function Audit({org}:{org:Org}){
+  const {t}=useTranslation();
+  const {lang}=useLocale();
+  const [page,setPage]=useState(1);
+  const q=useQuery({queryKey:['audit',org.id,page],queryFn:()=>api<Page<{id:number;action:string;module:string;created_at:string}>>('audit?page='+page,org.id)});
+
+  return (
+    <>
+      <div className="heading page-head">
+        <div>
+          <p className="eyebrow">{lang==='fa'?'گزارش':'Report'}</p>
+          <h1>{t('audit')}</h1>
+        </div>
+      </div>
+
+      <section className="panel table-card">
+        {!q.data ? (
+          <State error={q.isError} loading={q.isPending}/>
+        ) : (
+          <>
+            <table>
+              <thead>
+                <tr>
+                  <th>{t('actions')}</th>
+                  <th>{t('module')}</th>
+                  <th>{t('date')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {q.data.data.map(r=>(
+                  <tr key={r.id}>
+                    <td>{r.action}</td>
+                    <td>{modules[r.module]?.[lang]||r.module}</td>
+                    <td>{new Intl.DateTimeFormat(lang==='fa'?'fa-IR':'en-GB').format(new Date(r.created_at.replace(' ','T')+'Z'))}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div className="toolbar table-footer">
+              <button disabled={page<=1} onClick={()=>setPage(p=>p-1)}>{t('previous')}</button>
+              <span>{t('page')} {page} / {q.data.last_page}</span>
+              <button disabled={page>=q.data.last_page} onClick={()=>setPage(p=>p+1)}>{t('next')}</button>
+            </div>
+          </>
+        )}
+      </section>
+    </>
+  );
+}
+
+function Pipeline(){
+  const {lang}=useLocale();
+  const data=[
+    {title:lang==='fa'?'جدید':'New',theme:'soft-blue',items:[{name:lang==='fa'?'درخواست طراحی سایت':'Website redesign inquiry',company:lang==='fa'?'فروشگاه آبی':'Blue Shop',owner:'Sarah J',risk:lang==='fa'?'در مسیر':'On Track'},{name:lang==='fa'?'اتوماسیون داخلی':'Internal automation',company:'Nova Co.',owner:'Kim M',risk:lang==='fa'?'در مسیر':'On Track'}]},
+    {title:lang==='fa'?'تماس گرفته شده':'Contacted',theme:'soft-violet',items:[{name:lang==='fa'?'داشبورد تحلیلی':'Analytics dashboard',company:'Atlas Group',owner:'Yui',risk:lang==='fa'?'نیاز به پاسخ':'Need Attention'},{name:lang==='fa'?'سئوی فروشگاه':'E-commerce SEO',company:'Pure Skin',owner:'Rei',risk:lang==='fa'?'در مسیر':'On Track'}]},
+    {title:lang==='fa'?'مذاکره':'Negotiation',theme:'soft-amber',items:[{name:lang==='fa'?'موتور رزرو':'Booking engine upgrade',company:'Horizon Hotel',owner:'Keenan',risk:lang==='fa'?'در ریسک':'At Risk'},{name:lang==='fa'?'ویدیو استریم':'Video streaming server',company:'BlueSky Media',owner:'Vivienne',risk:lang==='fa'?'در مسیر':'On Track'}]},
+    {title:lang==='fa'?'برده‌شده':'Closed Won',theme:'soft-green',items:[{name:lang==='fa'?'هسته بانکی':'Core banking module',company:'OmniGlobal',owner:'Hanni',risk:lang==='fa'?'تکمیل شد':'Completed'},{name:lang==='fa'?'سیستم IoT':'IoT sensor platform',company:'SteelWorks',owner:'Dean',risk:lang==='fa'?'تکمیل شد':'Completed'}]}
+  ];
+
+  return (
+    <>
+      <div className="heading page-head">
+        <div>
+          <p className="eyebrow">CRM</p>
+          <h1>{lang==='fa'?'پایپ‌لاین فروش':'Sales pipeline'}</h1>
+        </div>
+        <button className="primary"><Plus size={16}/>{lang==='fa'?'معامله جدید':'New deal'}</button>
+      </div>
+
+      <section className="pipeline-grid full-page">
+        {data.map(col=>(
+          <div key={col.title} className={`kanban-col ${col.theme}`}>
+            <div className="kanban-head">
+              <strong>{col.title}</strong>
+              <span>{col.items.length}</span>
+            </div>
+
+            {col.items.map((item,idx)=>(
+              <article key={idx} className="deal-card">
+                <h3>{item.name}</h3>
+                <p>{item.company}</p>
+                <div className="deal-meta"><span>$7,500</span><span>May 30, 2026</span></div>
+                <div className="deal-owner"><span className="avatar-sm">{item.owner.slice(0,1)}</span><span>{item.owner}</span></div>
+                <span className="deal-tag">{item.risk}</span>
+              </article>
+            ))}
+          </div>
+        ))}
+      </section>
+    </>
+  );
+}
+
+function iconForModule(key:string){
+  switch(key){
+    case 'companies': return Activity;
+    case 'leads': return Users;
+    case 'categories': return Boxes;
+    case 'suppliers': return Package;
+    case 'tasks': return NotebookText;
+    case 'posts': return NotebookText;
+    case 'pages': return NotebookText;
+    case 'events': return FileClock;
+    default: return LayoutDashboard;
+  }
+}
+
+function Sidebar({shown,close}:{shown:boolean;close:()=>void}){
+  const {t}=useTranslation();
+  const {lang}=useLocale();
+  const location=useLocation();
+
+  const sections=[
+    {title:lang==='fa'?'اصلی':'MAIN',items:[
+      {to:'/',label:lang==='fa'?'داشبورد':'Dashboard',icon:LayoutDashboard},
+      {to:'/pipeline',label:lang==='fa'?'پایپ‌لاین':'Pipeline',icon:FolderKanban},
+      {to:'/audit',label:t('audit'),icon:Shield}
+    ]},
+    {title:lang==='fa'?'مدیریت':'MANAGEMENT',items:[
+      {to:'/records/customers',label:modules.customers[lang],icon:Users},
+      {to:'/records/products',label:modules.products[lang],icon:Boxes},
+      {to:'/records/orders',label:modules.orders[lang],icon:ReceiptText},
+      {to:'/records/projects',label:modules.projects[lang],icon:FolderKanban},
+      {to:'/records/tickets',label:modules.tickets[lang],icon:Bell}
+    ]},
+    {title:lang==='fa'?'سایر ماژول‌ها':'MORE',items:
+      Object.keys(modules)
+        .filter(k=>!['customers','products','orders','projects','tickets'].includes(k))
+        .slice(0,8)
+        .map(k=>({to:'/records/'+k,label:modules[k][lang],icon:iconForModule(k)}))
+    }
+  ];
+
+  return (
+    <aside className={`sidebar ${shown?'shown':''}`}>
+      <div className="brand">N<span>exa</span> Admin</div>
+
+      <div className="sidebar-search">
+        <Search size={16}/>
+        <input placeholder={t('search')} aria-label={t('search')}/>
+      </div>
+
+      <nav>
+        {sections.map(section=>(
+          <div key={section.title} className="nav-group">
+            <p>{section.title}</p>
+            {section.items.map(item=>{
+              const Icon=item.icon;
+              const active=item.to==='/' ? location.pathname==='/' : location.pathname.startsWith(item.to);
+              return (
+                <NavLink key={item.to} to={item.to} onClick={close} className={active?'active':''}>
+                  <Icon size={17}/>
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </div>
+        ))}
+      </nav>
+    </aside>
+  );
+}
+
+function Workspace({logout,theme,setTheme}:{logout:()=>void;theme:string;setTheme:(v:string)=>void}){
+  const {t}=useTranslation();
+  const {lang,change}=useLocale();
+  const [menu,setMenu]=useState(false);
+  const me=useQuery({queryKey:['me'],queryFn:()=>api<Me>('me')});
+  const [selected,setSelected]=useState<number|undefined>();
+
+  useEffect(()=>{
+    if(me.data && !selected) setSelected(me.data.organizations[0]?.id);
+  },[me.data,selected]);
+
+  const org=me.data?.organizations.find(o=>o.id===selected)||me.data?.organizations[0];
+  const navigate=useNavigate();
+
+  async function signout(){
+    try{ await api('logout',org?.id,'POST'); }catch{}
+    logout();
+    navigate('/');
+  }
+
+  return (
+    <div className="shell">
+      <Sidebar shown={menu} close={()=>setMenu(false)}/>
+      <div className="body">
+        <header className="topbar">
+          <button className="menu" onClick={()=>setMenu(v=>!v)}>
+            <Menu size={18}/>
+            <span className="desktop">{t('menu')}</span>
+          </button>
+
+          <div className="top-search">
+            <Search size={16}/>
+            <input placeholder={lang==='fa'?'جست‌وجو در داشبورد...':'Search dashboard...'} aria-label={t('search')}/>
+          </div>
+
+          {me.data?.organizations.length ? (
+            <select aria-label={t('organization')} value={org?.id} onChange={(e)=>setSelected(Number(e.target.value))}>
+              {me.data.organizations.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}
+            </select>
+          ) : null}
+
+          <div className="spacer"/>
+
+          <button className="ghost" onClick={change}>{lang==='fa'?'EN':'FA'}</button>
+
+          <select aria-label={t('theme')} value={theme} onChange={(e)=>setTheme(e.target.value)}>
+            {['system','light','dark'].map(s=><option value={s} key={s}>{t(s)}</option>)}
+          </select>
+
+          <button className="ghost" title={t('logout')} onClick={()=>void signout()}>
+            <LogOut size={18}/>
+            <span className="desktop">{t('logout')}</span>
+          </button>
+        </header>
+
+        <main>
+          {!me.data ? (
+            <>
+              <State loading={me.isPending} error={me.isError}/>
+              {me.error instanceof ApiError && me.error.status===401 && <button onClick={logout}>{t('login')}</button>}
+            </>
+          ) : !org ? (
+            <p>{t('noOrg')}</p>
+          ) : (
+            <Routes>
+              <Route path="/" element={<Dashboard org={org}/>}/>
+              <Route path="/pipeline" element={<Pipeline/>}/>
+              <Route path="/records/:module" element={<Records org={org}/>}/>
+              <Route path="/audit" element={<Audit org={org}/>}/>
+              <Route path="*" element={<Navigate to="/"/>}/>
+            </Routes>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function App(){
+  const [logged,setLogged]=useState(Boolean(sessionStorage.getItem('nexa.token')));
+  const {lang,dir}=useLocale();
+  const [theme,setTheme]=useState(localStorage.getItem('nexa.theme')||'system');
+
+  useEffect(()=>{
+    document.documentElement.lang=lang;
+    document.documentElement.dir=dir;
+  },[lang,dir]);
+
+  useEffect(()=>{
+    localStorage.setItem('nexa.theme',theme);
+    document.documentElement.dataset.theme=theme;
+  },[theme]);
+
+  return logged
+    ? <Workspace logout={()=>{setToken('');client.clear();setLogged(false);}} theme={theme} setTheme={setTheme}/>
+    : <Login onLogin={()=>setLogged(true)}/>;
+}
+
+createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <QueryClientProvider client={client}>
+      <BrowserRouter>
+        <App/>
+      </BrowserRouter>
+    </QueryClientProvider>
+  </React.StrictMode>
+);

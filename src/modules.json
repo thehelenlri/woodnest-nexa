@@ -1,0 +1,181 @@
+{
+  "customers": {
+    "en": "Customers",
+    "fa": "مشتریان",
+    "demo": 50,
+    "rules": {
+      "email": "nullable|email|max:190",
+      "phone": "nullable|string|max:60"
+    }
+  },
+  "companies": {
+    "en": "Companies",
+    "fa": "شرکت‌ها",
+    "demo": 30,
+    "rules": {
+      "website": "nullable|url|max:255"
+    }
+  },
+  "leads": {
+    "en": "Leads",
+    "fa": "سرنخ‌ها",
+    "demo": 25,
+    "rules": {
+      "email": "nullable|email|max:190",
+      "score": "nullable|integer|min:0|max:100"
+    }
+  },
+  "categories": {
+    "en": "Categories",
+    "fa": "دسته‌بندی‌ها",
+    "demo": 20,
+    "rules": {}
+  },
+  "products": {
+    "en": "Products",
+    "fa": "محصولات",
+    "demo": 100,
+    "rules": {
+      "sku": "required|string|max:80",
+      "price_minor": "required|integer|min:0|max:1000000000000",
+      "stock": "required|integer|min:0|max:1000000000",
+      "currency": "required|in:IRR,IRT,USD,EUR"
+    }
+  },
+  "suppliers": {
+    "en": "Suppliers",
+    "fa": "تأمین‌کنندگان",
+    "demo": 12,
+    "rules": {
+      "email": "nullable|email|max:190"
+    }
+  },
+  "projects": {
+    "en": "Projects",
+    "fa": "پروژه‌ها",
+    "demo": 20,
+    "rules": {
+      "deadline": "nullable|date_format:Y-m-d"
+    }
+  },
+  "tasks": {
+    "en": "Tasks",
+    "fa": "وظایف",
+    "demo": 100,
+    "rules": {
+      "deadline": "nullable|date_format:Y-m-d",
+      "priority": "required|in:low,normal,high",
+      "progress": "required|integer|min:0|max:100"
+    }
+  },
+  "posts": {
+    "en": "Posts",
+    "fa": "نوشته‌ها",
+    "demo": 30,
+    "rules": {
+      "body_en": "nullable|string|max:50000",
+      "body_fa": "nullable|string|max:50000"
+    }
+  },
+  "pages": {
+    "en": "Pages",
+    "fa": "صفحات",
+    "demo": 8,
+    "rules": {
+      "body_en": "nullable|string|max:50000",
+      "body_fa": "nullable|string|max:50000"
+    }
+  },
+  "tickets": {
+    "en": "Tickets",
+    "fa": "تیکت‌ها",
+    "demo": 50,
+    "rules": {
+      "priority": "required|in:low,normal,high",
+      "email": "nullable|email|max:190"
+    }
+  },
+  "events": {
+    "en": "Calendar events",
+    "fa": "رویدادها",
+    "demo": 15,
+    "rules": {
+      "starts_at": "required|date_format:Y-m-d H:i:s",
+      "ends_at": "required|date_format:Y-m-d H:i:s|after:starts_at"
+    }
+  },
+  "knowledge": {
+    "en": "Knowledge base",
+    "fa": "پایگاه دانش",
+    "demo": 10,
+    "rules": {
+      "body_en": "nullable|string|max:50000",
+      "body_fa": "nullable|string|max:50000"
+    }
+  },
+  "orders": {
+    "en": "Orders",
+    "fa": "سفارش‌ها",
+    "demo": 0,
+    "rules": {
+      "reference": "required|string",
+      "amount": "required|integer|min:0"
+    }
+  },
+  "invoices": {
+    "en": "Invoices",
+    "fa": "فاکتورها",
+    "demo": 0,
+    "rules": {
+      "amount": "required|integer|min:0",
+      "currency": "required|in:IRR,IRT,USD,EUR"
+    }
+  },
+  "expenses": {
+    "en": "Expenses",
+    "fa": "هزینه‌ها",
+    "demo": 0,
+    "rules": {
+      "amount": "required|integer|min:0"
+    }
+  },
+  "notifications": {
+    "en": "Notifications",
+    "fa": "اعلان‌ها",
+    "demo": 0,
+    "rules": {
+      "body_en": "nullable|string",
+      "body_fa": "nullable|string"
+    }
+  },
+  "forms": {
+    "en": "Forms",
+    "fa": "فرم‌ها",
+    "demo": 0,
+    "rules": {
+      "body_en": "nullable|string"
+    }
+  },
+  "workflows": {
+    "en": "Workflows",
+    "fa": "گردش کار",
+    "demo": 0,
+    "rules": {
+      "body_en": "nullable|string"
+    }
+  },
+  "media": {
+    "en": "Media links",
+    "fa": "پیوند رسانه‌ها",
+    "demo": 0,
+    "rules": {
+      "website": "required|url"
+    }
+  },
+  "settings": {
+    "en": "Settings records",
+    "fa": "رکوردهای تنظیمات",
+    "demo": 0,
+    "rules": {}
+  }
+}

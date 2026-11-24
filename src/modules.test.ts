@@ -1,0 +1,1 @@
+import {describe,it,expect} from 'vitest';import modules from './modules.json';describe('module registry',()=>{it('provides both labels and validation rules',()=>{for(const m of Object.values(modules)){expect(m.en.length).toBeGreaterThan(0);expect(m.fa).toMatch(/[\u0600-\u06ff]/);expect(m.rules).toBeTypeOf('object')}})});

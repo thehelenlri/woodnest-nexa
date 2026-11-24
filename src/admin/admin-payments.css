@@ -1,0 +1,1536 @@
+
+/* NEXA PREMIUM PAYMENT STUDIO */
+
+.py-page{
+  --py-panel:#191e1b;
+  --py-soft:#242b27;
+  --py-border:#354039;
+  --py-text:#edf3ef;
+  --py-muted:#98a79e;
+  --py-accent:#65c9a3;
+  color:var(--py-text);
+  display:grid;
+  gap:17px;
+  padding:24px 22px 40px;
+  min-width:0;
+  font-size:13px;
+}
+
+.py-theme-light{
+  --py-panel:#ffffff;
+  --py-soft:#edf2ef;
+  --py-border:#dce5df;
+  --py-text:#25352d;
+  --py-muted:#65766c;
+  --py-accent:#187f5c;
+}
+
+.py-page *{
+  box-sizing:border-box;
+}
+
+.py-page button,
+.py-page input,
+.py-page select,
+.py-page textarea{
+  font:inherit;
+}
+
+.py-page button{
+  cursor:pointer;
+}
+
+.py-page button:disabled{
+  opacity:.35;
+  cursor:not-allowed;
+}
+
+.py-page :is(button,input,select,textarea):focus-visible{
+  outline:2px solid var(--py-accent);
+  outline-offset:3px;
+}
+
+.py-heading{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+  margin:8px 0 12px;
+}
+
+.py-eyebrow{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:10px;
+  letter-spacing:1.7px;
+  color:var(--py-accent);
+}
+
+.py-heading h1{
+  font-size:clamp(27px,3vw,40px);
+  font-weight:500;
+  letter-spacing:-1px;
+  margin:13px 0 8px;
+}
+
+.py-heading p{
+  color:var(--py-muted);
+  font-size:12px;
+  margin:0;
+}
+
+.py-demo{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:12px;
+  color:var(--py-muted);
+  font-size:10px;
+}
+
+.py-actions,
+.py-modal-actions,
+.py-success-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:9px;
+  align-items:center;
+}
+
+.py-btn,
+.py-primary,
+.py-icon{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:var(--py-text);
+  background:var(--py-soft);
+  border:1px solid var(--py-border);
+  border-radius:10px;
+  padding:11px 14px;
+  font-size:11px!important;
+  transition:background .2s,transform .2s,border-color .2s;
+}
+
+.py-primary{
+  background:linear-gradient(135deg,#327e61,#194d3c);
+  border-color:#43876d;
+  color:#effcf5;
+  font-weight:500!important;
+}
+
+.py-primary:hover{
+  background:#347f63;
+  transform:translateY(-1px);
+}
+
+.py-btn:hover,
+.py-icon:hover:not(:disabled){
+  border-color:var(--py-accent);
+  color:var(--py-accent);
+}
+
+.py-icon{
+  width:33px;
+  height:33px;
+  flex-shrink:0;
+  padding:0;
+}
+
+.py-full-button{
+  width:100%;
+  margin-top:11px;
+}
+
+.py-card{
+  min-width:0;
+  background:var(--py-panel);
+  border:1px solid var(--py-border);
+  border-radius:17px;
+  padding:20px;
+  box-shadow:0 5px 20px #00000008;
+}
+
+.py-card-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.py-card-head h3{
+  font-size:16px;
+  font-weight:500;
+  margin:0 0 7px;
+}
+
+.py-card-head p{
+  font-size:11px;
+  line-height:1.6;
+  color:var(--py-muted);
+  margin:0;
+}
+
+.py-card-head>svg{
+  color:var(--py-accent);
+}
+
+.py-stats{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+}
+
+.py-stat{
+  position:relative;
+  min-height:147px;
+  overflow:hidden;
+}
+
+.py-stat-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--py-muted);
+  font-size:12px;
+}
+
+.py-stat-icon{
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  background:var(--py-soft);
+  border:1px solid var(--py-border);
+}
+
+.py-stat>strong{
+  display:block;
+  font-size:clamp(22px,2.4vw,34px);
+  font-weight:500;
+  letter-spacing:-1px;
+  font-variant-numeric:tabular-nums;
+  margin:18px 0 9px;
+  overflow-wrap:anywhere;
+}
+
+.py-stat>small{
+  font-size:10px;
+  color:var(--py-muted);
+}
+
+.py-stat-line{
+  height:3px;
+  width:38px;
+  border-radius:4px;
+  margin-top:15px;
+}
+
+.py-main-grid{
+  display:grid;
+  grid-template-columns:
+    minmax(0,1fr)
+    minmax(0,1.1fr)
+    minmax(0,1fr);
+  gap:14px;
+  align-items:stretch;
+  scroll-margin-top:100px;
+}
+
+.py-step{
+  display:grid;
+  place-items:center;
+  width:29px;
+  height:29px;
+  border-radius:9px;
+  border:1px solid var(--py-border);
+  background:var(--py-soft);
+  color:var(--py-accent);
+  font-size:11px;
+  flex-shrink:0;
+}
+
+/* Payment methods */
+
+.py-direction{
+  display:flex;
+  padding:4px;
+  gap:5px;
+  border:1px solid var(--py-border);
+  background:var(--py-soft);
+  border-radius:12px;
+  margin-bottom:21px;
+}
+
+.py-direction button{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:11px 5px;
+  border:1px solid transparent;
+  background:transparent;
+  color:var(--py-muted);
+  border-radius:9px;
+  font-size:10px;
+}
+
+.py-direction button.active{
+  background:var(--py-panel);
+  color:var(--py-accent);
+  border-color:var(--py-border);
+  box-shadow:0 3px 10px #0001;
+}
+
+.py-method-list{
+  display:grid;
+  gap:11px;
+}
+
+.py-method{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:start;
+  width:100%;
+  min-width:0;
+  padding:14px 11px;
+  color:var(--py-text);
+  background:var(--py-soft);
+  border:1px solid var(--py-border);
+  border-radius:14px;
+  transition:all .2s;
+}
+
+.py-method:hover{
+  transform:translateY(-2px);
+  border-color:var(--py-accent);
+}
+
+.py-method.active{
+  border-color:var(--py-accent);
+  background:color-mix(
+    in srgb,
+    var(--py-accent) 8%,
+    var(--py-panel)
+  );
+  box-shadow:0 0 18px #65c9a30b;
+}
+
+.py-method-icon{
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:13px;
+  flex-shrink:0;
+}
+
+.py-method-text{
+  flex:1;
+  min-width:0;
+}
+
+.py-method-text strong{
+  display:block;
+  font-size:12px;
+  font-weight:500;
+}
+
+.py-method-text small{
+  display:block;
+  color:var(--py-muted);
+  font-size:10px;
+  margin-top:6px;
+}
+
+.py-radio{
+  width:19px;
+  height:19px;
+  display:grid;
+  place-items:center;
+  border:1px solid var(--py-muted);
+  border-radius:50%;
+  flex-shrink:0;
+}
+
+.py-method.active .py-radio{
+  color:#14392a;
+  background:#65c9a3;
+  border-color:#65c9a3;
+}
+
+.py-secure-note{
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  padding:13px;
+  border:1px dashed var(--py-border);
+  border-radius:11px;
+  margin-top:22px;
+  color:var(--py-muted);
+  font-size:10px;
+  line-height:1.8;
+}
+
+.py-secure-note svg{
+  color:var(--py-accent);
+  flex-shrink:0;
+}
+
+/* Payment form */
+
+.py-page input,
+.py-page select,
+.py-page textarea{
+  color:var(--py-text);
+  background:var(--py-soft);
+  border:1px solid var(--py-border);
+  border-radius:10px;
+  padding:11px;
+  font-size:12px;
+  min-width:0;
+}
+
+.py-page select option{
+  background:var(--py-panel);
+  color:var(--py-text);
+}
+
+.py-label{
+  display:grid;
+  gap:9px;
+  font-size:11px;
+  color:var(--py-muted);
+  margin-bottom:18px;
+}
+
+.py-label input,
+.py-label textarea{
+  width:100%;
+}
+
+.py-label textarea{
+  resize:vertical;
+}
+
+.py-amount-input{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  border:1px solid var(--py-border);
+  background:var(--py-soft);
+  padding:0 12px;
+  border-radius:11px;
+}
+
+.py-amount-input>span{
+  font-size:23px;
+  color:var(--py-accent);
+}
+
+.py-page .py-amount-input input{
+  flex:1;
+  width:100%;
+  border:0;
+  background:transparent;
+  font-size:25px;
+  padding:13px 3px;
+}
+
+.py-amount-input>strong{
+  color:var(--py-muted);
+  font-size:10px;
+}
+
+.py-error{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:11px;
+  margin:12px 0;
+  border-radius:8px;
+  background:#eb77851a;
+  color:#ee8b95;
+  font-size:11px;
+}
+
+/* Premium virtual payment card */
+
+.py-virtual-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border-radius:20px;
+  color:#e7f7ed;
+  padding:17px;
+  background:
+    radial-gradient(
+      ellipse at 92% 5%,
+      #7bbf97 0,
+      #326c52 24%,
+      transparent 65%
+    ),
+    linear-gradient(135deg,#203b2f,#101c16);
+  border:1px solid #669279;
+  box-shadow:
+    inset 0 1px 12px #d6fbe619,
+    0 8px 25px #0002;
+}
+
+.py-virtual-top,
+.py-virtual-bottom{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:10px;
+  letter-spacing:1px;
+  position:relative;
+  z-index:2;
+}
+
+.py-virtual-top>span{
+  font-weight:700;
+  letter-spacing:2px;
+  font-size:14px;
+}
+
+.py-virtual-center{
+  display:grid;
+  justify-items:center;
+  gap:8px;
+  text-align:center;
+  padding:22px 0;
+  position:relative;
+  z-index:2;
+}
+
+.py-virtual-center>svg{
+  color:#bcf1d0;
+}
+
+.py-virtual-center small{
+  color:#b2cdbb;
+  font-size:10px;
+}
+
+.py-virtual-center strong{
+  font-size:clamp(24px,3vw,39px);
+  font-weight:400;
+  letter-spacing:-1px;
+  overflow-wrap:anywhere;
+  max-width:100%;
+}
+
+.py-virtual-bottom{
+  font-size:9px;
+  color:#b2d1bf;
+}
+
+.py-orbit{
+  position:absolute;
+  width:230px;
+  height:230px;
+  right:-85px;
+  top:-65px;
+  pointer-events:none;
+  z-index:-1;
+}
+
+.py-orbit i{
+  position:absolute;
+  inset:0;
+  border:1px solid #c1f1d62c;
+  border-radius:50%;
+  transform:rotate(-30deg) scaleY(.65);
+}
+
+.py-orbit i:nth-child(2){
+  inset:20px;
+}
+
+.py-orbit i:nth-child(3){
+  inset:40px;
+}
+
+.py-summary-lines{
+  display:grid;
+  gap:15px;
+  margin:23px 0;
+}
+
+.py-summary-lines>div{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  font-size:11px;
+}
+
+.py-summary-lines>div>span{
+  color:var(--py-muted);
+  flex-shrink:0;
+}
+
+.py-summary-lines strong{
+  text-align:end;
+  font-weight:500;
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+
+.py-total{
+  border-top:1px solid var(--py-border);
+  padding:18px 0 10px;
+}
+
+.py-total>span{
+  display:block;
+  color:var(--py-muted);
+  font-size:11px;
+  margin-bottom:9px;
+}
+
+.py-total>strong{
+  display:block;
+  font-size:30px;
+  font-weight:500;
+  color:var(--py-accent);
+  overflow-wrap:anywhere;
+}
+
+/* Analytics */
+
+.py-insights-grid{
+  display:grid;
+  grid-template-columns:1.4fr 1.15fr .8fr;
+  gap:14px;
+}
+
+.py-flow-chart{
+  display:flex;
+  gap:10px;
+  height:155px;
+  direction:ltr;
+}
+
+.py-chart-axis{
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  padding-bottom:22px;
+  font-size:9px;
+  color:var(--py-muted);
+}
+
+.py-bars{
+  flex:1;
+  min-width:0;
+  display:flex;
+  gap:8px;
+}
+
+.py-bar-group{
+  flex:1;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:8px;
+}
+
+.py-bar-pair{
+  display:flex;
+  justify-content:center;
+  align-items:flex-end;
+  width:100%;
+  flex:1;
+  gap:4px;
+  border-bottom:1px solid var(--py-border);
+}
+
+.py-bar-pair i{
+  width:40%;
+  max-width:19px;
+  border-radius:5px 5px 0 0;
+  transition:height .4s;
+}
+
+.py-bar-in{
+  background:linear-gradient(#86d8b4,#327e61);
+}
+
+.py-bar-out{
+  background:linear-gradient(#a2bce9,#496fa7);
+}
+
+.py-bar-group small{
+  font-size:8px;
+  color:var(--py-muted);
+}
+
+.py-chart-legend{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:18px;
+  color:var(--py-muted);
+  font-size:10px;
+  margin-top:17px;
+}
+
+.py-chart-legend span{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+.py-chart-legend i,
+.py-method-breakdown i{
+  width:7px;
+  height:7px;
+  border-radius:3px;
+  flex-shrink:0;
+}
+
+.py-distribution{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.py-donut{
+  width:44%;
+  max-width:165px;
+  flex-shrink:0;
+}
+
+.py-method-breakdown{
+  flex:1;
+  min-width:0;
+  display:grid;
+  gap:6px;
+}
+
+.py-method-breakdown button{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:transparent;
+  color:var(--py-muted);
+  border:1px solid transparent;
+  border-radius:6px;
+  text-align:start;
+  padding:7px 4px;
+  font-size:10px;
+}
+
+.py-method-breakdown button:hover,
+.py-method-breakdown button.active{
+  background:var(--py-soft);
+  border-color:var(--py-border);
+}
+
+.py-method-breakdown span{
+  flex:1;
+}
+
+.py-method-breakdown strong{
+  color:var(--py-text);
+  font-size:10px;
+  font-weight:500;
+}
+
+.py-refund-icon{
+  display:grid;
+  place-items:center;
+  color:var(--py-accent);
+  background:var(--py-soft);
+  border:1px solid var(--py-border);
+  width:55px;
+  height:55px;
+  border-radius:50%;
+  margin:10px 0 15px;
+}
+
+.py-refunds>strong{
+  display:block;
+  font-size:27px;
+  font-weight:500;
+}
+
+.py-refunds>small{
+  display:block;
+  font-size:10px;
+  color:var(--py-muted);
+  margin:9px 0 14px;
+}
+
+/* Transactions */
+
+.py-history-card{
+  scroll-margin-top:100px;
+}
+
+.py-history-tabs{
+  display:flex;
+  gap:9px;
+  overflow-x:auto;
+  border-bottom:1px solid var(--py-border);
+  margin-bottom:18px;
+}
+
+.py-history-tabs button{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:12px 7px;
+  background:transparent;
+  color:var(--py-muted);
+  border:0;
+  border-bottom:2px solid transparent;
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.py-history-tabs button.active{
+  color:var(--py-accent);
+  border-bottom-color:var(--py-accent);
+}
+
+.py-history-tabs button span{
+  font-size:9px;
+  padding:2px 6px;
+  background:var(--py-soft);
+  border-radius:6px;
+}
+
+.py-filters{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-bottom:17px;
+}
+
+.py-search{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex:1;
+  min-width:190px;
+  color:var(--py-muted);
+  padding-inline-start:12px;
+  background:var(--py-soft);
+  border:1px solid var(--py-border);
+  border-radius:10px;
+}
+
+.py-page .py-search input{
+  border:0;
+  background:transparent;
+  width:100%;
+  flex:1;
+}
+
+.py-table-scroll{
+  overflow-x:auto;
+  border:1px solid var(--py-border);
+  border-radius:10px;
+}
+
+.py-page table{
+  width:100%;
+  min-width:890px;
+  border-collapse:collapse;
+  text-align:start;
+}
+
+.py-page th{
+  background:var(--py-soft);
+  color:var(--py-muted);
+  padding:14px 12px;
+  text-align:start;
+  font-size:11px;
+  font-weight:500;
+  white-space:nowrap;
+}
+
+.py-page td{
+  padding:15px 12px;
+  border-top:1px solid var(--py-border);
+  font-size:11px;
+  white-space:nowrap;
+}
+
+.py-page td>strong{
+  font-weight:500;
+}
+
+.py-page tbody tr:hover{
+  background:var(--py-soft);
+}
+
+.py-transaction-id{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.py-transaction-icon{
+  width:37px;
+  height:37px;
+  border-radius:11px;
+  display:grid;
+  place-items:center;
+  flex-shrink:0;
+}
+
+.py-transaction-icon.incoming{
+  color:#65c9a3;
+  background:#65c9a317;
+}
+
+.py-transaction-icon.outgoing{
+  color:#83a7e9;
+  background:#83a7e917;
+}
+
+.py-transaction-id strong{
+  font-weight:500;
+  font-size:11px;
+}
+
+.py-transaction-id small,
+.py-reference{
+  display:block;
+  font-size:9px;
+  color:var(--py-muted);
+  margin-top:6px;
+}
+
+.py-table-method{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:var(--py-muted);
+}
+
+.py-positive{
+  color:var(--py-accent);
+}
+
+.py-outgoing{
+  color:#83a7e9;
+}
+
+.py-theme-light .py-outgoing{
+  color:#4169b2;
+}
+
+.py-status{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  border-radius:20px;
+  border:1px solid currentColor;
+  padding:5px 9px;
+  font-size:10px;
+  white-space:nowrap;
+}
+
+.py-status i{
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:currentColor;
+}
+
+.py-completed{
+  color:#65c9a3;
+  background:#65c9a310;
+}
+
+.py-pending{
+  color:#d9ba7b;
+  background:#d9ba7b10;
+}
+
+.py-failed{
+  color:#ea8590;
+  background:#ea859010;
+}
+
+.py-refunded{
+  color:#83a7e9;
+  background:#83a7e910;
+}
+
+.py-theme-light .py-completed{color:#18825b;}
+.py-theme-light .py-pending{color:#957123;}
+.py-theme-light .py-failed{color:#b74151;}
+.py-theme-light .py-refunded{color:#4169b2;}
+
+.py-row-actions{
+  display:flex;
+  gap:5px;
+}
+
+.py-row-actions .py-icon{
+  width:29px;
+  height:29px;
+  border-color:transparent;
+  background:transparent;
+  color:var(--py-muted);
+}
+
+.py-row-actions .py-icon:hover{
+  background:var(--py-soft);
+  border-color:var(--py-border);
+  color:var(--py-accent);
+}
+
+.py-pagination{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  color:var(--py-muted);
+  font-size:11px;
+  padding-top:16px;
+}
+
+.py-pagination>div{
+  display:flex;
+  gap:6px;
+}
+
+.py-empty{
+  display:grid;
+  justify-items:center;
+  gap:12px;
+  color:var(--py-muted);
+  padding:38px 10px;
+}
+
+/* Confirmation and success windows */
+
+.py-overlay{
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  display:grid;
+  place-items:center;
+  padding:20px;
+  background:#0009;
+  backdrop-filter:blur(8px);
+}
+
+.py-modal{
+  position:relative;
+  width:min(480px,100%);
+  max-height:92vh;
+  overflow:auto;
+  color:var(--py-text);
+  background:var(--py-panel);
+  border:1px solid var(--py-border);
+  border-radius:25px;
+  padding:27px;
+  box-shadow:0 25px 90px #0005;
+  animation:py-enter .3s ease;
+}
+
+@keyframes py-enter{
+  from{
+    opacity:0;
+    transform:translateY(15px) scale(.97);
+  }
+  to{
+    opacity:1;
+    transform:none;
+  }
+}
+
+.py-close{
+  position:absolute;
+  top:16px;
+  inset-inline-end:16px;
+  z-index:3;
+}
+
+.py-confirm-art{
+  position:relative;
+  isolation:isolate;
+  height:145px;
+  display:grid;
+  place-items:center;
+  margin-bottom:12px;
+}
+
+.py-art-ring{
+  position:absolute;
+  width:180px;
+  height:115px;
+  border-radius:50%;
+  border:1px solid #65c9a344;
+  transform:rotate(-25deg);
+}
+
+.py-art-ring.second{
+  width:215px;
+  height:85px;
+  transform:rotate(35deg);
+  border-color:#83a7e93a;
+}
+
+.py-art-card{
+  position:relative;
+  display:grid;
+  place-items:center;
+  color:#bae9d0;
+  width:132px;
+  height:88px;
+  border:1px solid #6f9e85;
+  border-radius:17px;
+  transform:rotate(-12deg);
+  background:linear-gradient(140deg,#3f7459,#172c21);
+  box-shadow:0 12px 30px #0003;
+}
+
+.py-art-card>span{
+  position:absolute;
+  bottom:-15px;
+  right:-15px;
+  border:1px solid #81c7a3;
+  background:#265b43;
+  color:#baf0d2;
+  border-radius:50%;
+  width:45px;
+  height:45px;
+  display:grid;
+  place-items:center;
+}
+
+.py-modal h2{
+  font-size:25px;
+  font-weight:500;
+  margin:15px 0 9px;
+}
+
+.py-modal p{
+  color:var(--py-muted);
+  font-size:12px;
+  line-height:1.8;
+}
+
+.py-centered{
+  text-align:center;
+}
+
+.py-transfer-party{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  border:1px solid var(--py-border);
+  padding:14px;
+  border-radius:13px;
+  background:var(--py-soft);
+}
+
+.py-party-icon{
+  display:grid;
+  place-items:center;
+  background:#65c9a31a;
+  border-radius:50%;
+  color:var(--py-accent);
+  width:40px;
+  height:40px;
+  flex-shrink:0;
+}
+
+.py-transfer-party>div{
+  flex:1;
+  min-width:0;
+}
+
+.py-transfer-party strong{
+  font-weight:500;
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+
+.py-transfer-party small{
+  display:block;
+  color:var(--py-muted);
+  font-size:10px;
+  margin-top:5px;
+  overflow-wrap:anywhere;
+}
+
+.py-transfer-arrow{
+  display:grid;
+  place-items:center;
+  position:relative;
+  z-index:2;
+  width:30px;
+  height:30px;
+  margin:-3px auto;
+  border-radius:50%;
+  background:var(--py-panel);
+  color:var(--py-accent);
+  border:1px solid var(--py-border);
+}
+
+.py-confirm-details{
+  display:grid;
+  gap:15px;
+  padding:17px;
+  margin:19px 0;
+  background:var(--py-soft);
+  border:1px solid var(--py-border);
+  border-radius:13px;
+}
+
+.py-confirm-details small{
+  display:block;
+  color:var(--py-muted);
+  font-size:10px;
+  margin-bottom:5px;
+}
+
+.py-confirm-details strong{
+  display:block;
+  font-size:12px;
+  font-weight:500;
+  overflow-wrap:anywhere;
+}
+
+.py-modal-actions{
+  justify-content:flex-end;
+  margin-top:23px;
+}
+
+.py-modal-actions .py-primary{
+  flex:1;
+}
+
+/* Animated success */
+
+.py-success-modal{
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      #65c9a319,
+      transparent 65%
+    ),
+    var(--py-panel);
+}
+
+.py-success-content{
+  padding:12px 5px;
+  text-align:center;
+}
+
+.py-success-animation{
+  width:170px;
+  height:160px;
+  position:relative;
+  margin:10px auto 20px;
+  display:grid;
+  place-items:center;
+}
+
+.py-success-animation>i{
+  position:absolute;
+  top:calc(50% - 3px);
+  left:calc(50% - 3px);
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  animation:py-confetti 1.2s ease both;
+}
+
+@keyframes py-confetti{
+  0%{opacity:0;scale:0;}
+  60%{opacity:1;scale:1.5;}
+  100%{opacity:.9;scale:1;}
+}
+
+.py-success-check{
+  display:grid;
+  place-items:center;
+  width:91px;
+  height:91px;
+  color:#f0fff6;
+  background:linear-gradient(145deg,#75d9a6,#168458);
+  border:1px solid #b6efd1;
+  border-radius:50%;
+  box-shadow:0 0 0 12px #65c9a310,0 0 45px #65c9a33c;
+  animation:py-pop .55s cubic-bezier(.2,1.4,.6,1) both;
+}
+
+@keyframes py-pop{
+  from{transform:scale(.2);opacity:0;}
+  to{transform:scale(1);opacity:1;}
+}
+
+.py-success-amount{
+  font-size:40px;
+  font-weight:400;
+  display:block;
+  color:var(--py-accent);
+  margin:23px 0 9px;
+}
+
+.py-success-id{
+  display:block;
+  color:var(--py-muted);
+  font-size:11px;
+  letter-spacing:1px;
+}
+
+.py-success-actions{
+  margin:27px 0 16px;
+}
+
+.py-success-actions>button{
+  flex:1;
+}
+
+.py-success-content>small{
+  color:var(--py-muted);
+  font-size:10px;
+}
+
+.py-modal-symbol{
+  display:grid;
+  place-items:center;
+  width:51px;
+  height:51px;
+  color:var(--py-accent);
+  background:var(--py-soft);
+  border:1px solid var(--py-border);
+  border-radius:14px;
+}
+
+.py-receipt-amount{
+  display:block;
+  font-size:36px;
+  color:var(--py-accent);
+  font-weight:500;
+  margin:20px 0;
+}
+
+.py-confirm-action{
+  text-align:center;
+  padding:15px 0;
+}
+
+.py-warning{
+  display:grid;
+  place-items:center;
+  color:#d9ba7b;
+  width:78px;
+  height:78px;
+  border-radius:50%;
+  border:3px solid #d9ba7b;
+  margin:0 auto;
+}
+
+.py-confirm-action>strong{
+  font-size:27px;
+  font-weight:500;
+}
+
+.py-toast{
+  position:fixed;
+  bottom:25px;
+  inset-inline-end:25px;
+  z-index:100000;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:13px 18px;
+  color:var(--py-text);
+  background:var(--py-panel);
+  border:1px solid var(--py-border);
+  border-inline-start:3px solid var(--py-accent);
+  border-radius:11px;
+  box-shadow:0 10px 30px #0003;
+}
+
+.py-toast>svg{
+  color:var(--py-accent);
+}
+
+.py-page[dir=rtl] h1{
+  letter-spacing:0;
+}
+
+.py-page[dir=rtl] .py-transfer-party{
+  direction:rtl;
+}
+
+/* Responsive layout */
+
+@media(max-width:1300px){
+
+  .py-main-grid{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .py-summary-card{
+    grid-column:1/-1;
+  }
+
+  .py-insights-grid{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .py-refunds{
+    grid-column:1/-1;
+  }
+
+  .py-stats{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+}
+
+@media(max-width:750px){
+
+  .py-page{
+    padding:15px 11px;
+  }
+
+  .py-main-grid,
+  .py-insights-grid{
+    grid-template-columns:1fr;
+  }
+
+  .py-card{
+    padding:15px;
+  }
+
+  .py-actions{
+    width:100%;
+  }
+
+  .py-actions>button{
+    flex:1;
+  }
+
+  .py-stat{
+    min-height:130px;
+  }
+
+  .py-stat-top{
+    font-size:10px;
+  }
+
+  .py-stat>strong{
+    font-size:24px;
+  }
+
+  .py-main-grid>section,
+  .py-summary-card{
+    grid-column:auto;
+  }
+
+}
+
+@media(max-width:430px){
+
+  .py-stats{
+    gap:8px;
+  }
+
+  .py-stat-icon{
+    width:29px;
+    height:29px;
+  }
+
+  .py-stat>strong{
+    font-size:20px;
+  }
+
+  .py-modal{
+    padding:20px;
+  }
+
+  .py-filters select{
+    max-width:100%;
+    flex:1;
+  }
+
+  .py-distribution{
+    gap:5px;
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce){
+
+  .py-page *,
+  .py-page *::before,
+  .py-page *::after{
+    animation:none!important;
+    transition:none!important;
+  }
+
+}
+
+@media print{
+
+  body *{
+    visibility:hidden;
+  }
+
+  .py-overlay,
+  .py-overlay .py-modal,
+  .py-overlay .py-modal *{
+    visibility:visible;
+  }
+
+  .py-overlay{
+    position:absolute;
+    inset:0;
+    display:block;
+    background:#fff;
+    backdrop-filter:none;
+  }
+
+  .py-modal{
+    width:100%;
+    max-height:none;
+    overflow:visible;
+    background:#fff;
+    color:#111;
+    border:0;
+    box-shadow:none;
+  }
+
+  .py-modal small,
+  .py-modal p{
+    color:#333;
+  }
+
+  .py-confirm-details{
+    background:#f4f4f4;
+    border-color:#ddd;
+  }
+
+  .py-modal button,
+  .py-modal-actions,
+  .py-toast{
+    display:none!important;
+  }
+
+}

@@ -1,0 +1,1003 @@
+﻿/* WOODNEST PREMIUM EXPERIENCE SECTIONS */
+
+.ws-benefits {
+  padding-top:95px;
+  padding-bottom:95px;
+}
+
+.ws-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:35px;
+  margin-bottom:38px;
+}
+
+.ws-heading>div:first-child {
+  min-width:0;
+}
+
+.ws-eyebrow {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:10px;
+  font-weight:500;
+  letter-spacing:2.4px;
+  color:var(--wn-accent);
+}
+
+.ws-eyebrow>span {
+  width:7px;
+  height:7px;
+  flex-shrink:0;
+  background:var(--wn-accent);
+  border-radius:50%;
+  box-shadow:0 0 15px #efd79b45;
+}
+
+.wn-site .ws-heading h2 {
+  font-size:clamp(32px,4.4vw,65px);
+  line-height:1.1;
+  font-weight:400;
+  letter-spacing:-2.8px;
+  margin:22px 0 0;
+}
+
+.ws-heading h2>span {
+  display:block;
+  color:var(--wn-muted);
+  margin-top:7px;
+}
+
+.ws-heading>p {
+  color:var(--wn-muted);
+  font-size:13px;
+  max-width:300px;
+  line-height:1.9;
+  margin:0 0 5px;
+}
+
+.ws-bento {
+  display:grid;
+  grid-template-columns:1.15fr 1fr;
+  grid-template-rows:265px 265px 230px;
+  gap:15px;
+}
+
+.ws-bento>article {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  border:1px solid var(--wn-border);
+  border-radius:23px;
+  transition:
+    transform .35s ease,
+    border-color .35s ease;
+}
+
+.ws-bento>article:hover {
+  border-color:#afcfca70;
+}
+
+.ws-nature {
+  grid-row:1/3;
+  color:white;
+}
+
+.ws-image {
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  background-position:center;
+  background-size:cover;
+  background-color:#315761;
+  transition:transform 1.1s ease;
+}
+
+.ws-visual:hover .ws-image {
+  transform:scale(1.065);
+}
+
+.ws-shade {
+  position:absolute;
+  inset:0;
+  z-index:-2;
+  background:linear-gradient(
+    180deg,
+    #102a3520,
+    #102a350a 25%,
+    #03171cce 80%,
+    #04141be8
+  );
+}
+
+.ws-number {
+  position:absolute;
+  top:25px;
+  inset-inline-start:25px;
+  padding:9px 13px;
+  font-size:12px;
+  border:1px solid #ffffff45;
+  background:#ffffff12;
+  border-radius:30px;
+  backdrop-filter:blur(12px);
+}
+
+.ws-round-button {
+  position:absolute;
+  top:23px;
+  inset-inline-end:23px;
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  border:1px solid #ffffff60;
+  border-radius:50%;
+  background:#ffffff15;
+  color:white;
+  backdrop-filter:blur(15px);
+  transition:background .25s,color .25s;
+}
+
+.ws-round-button:hover {
+  background:#f8edc5;
+  color:#1c3439;
+}
+
+.ws-nature-content {
+  position:absolute;
+  inset-inline:35px;
+  bottom:35px;
+}
+
+.ws-glass-icon {
+  display:grid;
+  place-items:center;
+  width:55px;
+  height:55px;
+  border:1px solid #ffffff35;
+  border-radius:16px;
+  background:#ffffff15;
+  color:#f5d68f;
+  backdrop-filter:blur(16px);
+  margin-bottom:20px;
+  flex-shrink:0;
+}
+
+.ws-nature-content small,
+.ws-slow-content small {
+  font-size:10px;
+  color:#e6ca8b;
+  letter-spacing:2px;
+}
+
+.ws-nature-content h3 {
+  font-size:clamp(28px,3.5vw,45px);
+  font-weight:400;
+  letter-spacing:-1.5px;
+  margin:12px 0;
+}
+
+.ws-nature-content p {
+  font-size:13px;
+  line-height:1.9;
+  max-width:340px;
+  color:#ecf6f3c4;
+}
+
+.ws-tag {
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:9px 14px;
+  margin-top:10px;
+  border:1px solid #ffffff35;
+  border-radius:30px;
+  background:#ffffff0e;
+  backdrop-filter:blur(10px);
+  font-size:11px;
+}
+
+.ws-tag svg {
+  color:#efd296;
+}
+
+.ws-benefit {
+  padding:30px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  background:
+    radial-gradient(
+      ellipse at 95% 0%,
+      #52848b25,
+      transparent 70%
+    ),
+    var(--wn-panel);
+}
+
+.ws-benefit-top {
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.ws-benefit-top>span {
+  color:var(--wn-muted);
+  font-size:10px;
+  letter-spacing:1.7px;
+}
+
+.ws-feature-icon {
+  display:grid;
+  place-items:center;
+  width:57px;
+  height:57px;
+  border-radius:16px;
+  color:var(--wn-accent);
+  border:1px solid var(--wn-border);
+  background:var(--wn-soft);
+  transition:transform .4s;
+}
+
+.ws-benefit:hover .ws-feature-icon {
+  transform:rotate(-8deg) scale(1.08);
+}
+
+.ws-benefit-content {
+  position:relative;
+  z-index:2;
+}
+
+.ws-benefit h3 {
+  font-size:clamp(23px,2.5vw,32px);
+  letter-spacing:-.8px;
+  font-weight:400;
+  margin:15px 0 10px;
+}
+
+.ws-benefit p {
+  color:var(--wn-muted);
+  font-size:12px;
+  line-height:1.85;
+  margin:0;
+  max-width:340px;
+}
+
+.ws-feature-line {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-top:1px solid var(--wn-border);
+  padding-top:16px;
+  margin-top:18px;
+  font-size:11px;
+  color:var(--wn-muted);
+}
+
+.ws-feature-line svg {
+  color:var(--wn-accent);
+}
+
+.ws-orbit {
+  position:absolute;
+  top:-80px;
+  inset-inline-end:-90px;
+  width:260px;
+  height:260px;
+  opacity:.18;
+  display:grid;
+  place-items:center;
+  pointer-events:none;
+}
+
+.ws-orbit i {
+  width:100%;
+  height:100%;
+  position:absolute;
+  border:1px solid #8cbabc;
+  border-radius:50%;
+}
+
+.ws-orbit i:nth-child(2) {
+  width:75%;
+  height:75%;
+}
+
+.ws-orbit i:nth-child(3) {
+  width:50%;
+  height:50%;
+}
+
+.ws-sparkle-decoration {
+  position:absolute;
+  top:-10px;
+  inset-inline-end:5px;
+  color:var(--wn-accent);
+  opacity:.055;
+  transform:rotate(-15deg);
+  pointer-events:none;
+}
+
+.ws-slow {
+  grid-column:1/-1;
+  color:white;
+}
+
+.ws-slow .ws-shade {
+  background:linear-gradient(
+    90deg,
+    #06191ee8,
+    #0c252c9e,
+    #0b202a25
+  );
+}
+
+.ws-slow-content {
+  position:absolute;
+  bottom:30px;
+  inset-inline-start:35px;
+  inset-inline-end:90px;
+  display:flex;
+  align-items:center;
+  gap:22px;
+}
+
+.ws-slow-content .ws-glass-icon {
+  margin:0;
+}
+
+.ws-slow-content h3 {
+  font-size:clamp(23px,3vw,36px);
+  font-weight:400;
+  letter-spacing:-1px;
+  margin:8px 0;
+}
+
+.ws-slow-content p {
+  color:#e2f0efb8;
+  font-size:12px;
+  margin:0;
+}
+
+.ws-benefits-footer {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:24px 0;
+  border-bottom:1px solid var(--wn-border);
+}
+
+.ws-benefits-footer>span {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:var(--wn-muted);
+  font-size:12px;
+}
+
+.ws-benefits-footer>span svg {
+  color:var(--wn-accent);
+}
+
+.ws-text-button {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-size:12px!important;
+  color:var(--wn-accent);
+  padding:6px 0;
+  border-bottom:1px solid var(--wn-accent);
+}
+
+/* GUEST STORIES */
+
+.ws-stories {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  margin:0 16px 45px;
+  padding:65px 0;
+  border-radius:28px;
+  color:#f3f7f5;
+  background:#102b35;
+
+  --wn-accent:#e9cf95;
+  --wn-muted:#b0c5ca;
+  --wn-border:#ffffff20;
+}
+
+.ws-stories-background {
+  position:absolute;
+  inset:0;
+  z-index:-3;
+  background:
+    linear-gradient(
+      145deg,
+      #0c2935e6,
+      #102d37d9,
+      #06191ee8
+    ),
+    url('/images/nexa-landing-forest.jpg')
+    center/cover;
+}
+
+.ws-review-label {
+  display:grid;
+  gap:10px;
+}
+
+.ws-review-label small {
+  color:var(--wn-muted);
+  font-size:10px;
+}
+
+.ws-stars {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  color:#f0d28f;
+}
+
+.ws-review-layout {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+  animation:ws-review-in .5s ease both;
+}
+
+.ws-review-photo {
+  min-height:420px;
+  position:relative;
+  isolation:isolate;
+  border:1px solid #ffffff30;
+  border-radius:22px;
+  overflow:hidden;
+}
+
+.ws-review-image {
+  position:absolute;
+  inset:0;
+  background-size:cover;
+  background-position:center;
+  background-color:#315761;
+  z-index:-3;
+  transition:transform .9s ease;
+}
+
+.ws-review-photo:hover .ws-review-image {
+  transform:scale(1.05);
+}
+
+.ws-photo-counter {
+  position:absolute;
+  top:20px;
+  inset-inline-start:20px;
+  padding:9px 13px;
+  border:1px solid #ffffff35;
+  background:#ffffff15;
+  border-radius:30px;
+  backdrop-filter:blur(10px);
+  font-size:11px;
+}
+
+.ws-photo-location {
+  display:flex;
+  align-items:center;
+  gap:14px;
+  position:absolute;
+  bottom:25px;
+  inset-inline:25px;
+}
+
+.ws-photo-location .ws-glass-icon {
+  margin:0;
+  width:45px;
+  height:45px;
+}
+
+.ws-photo-location small {
+  font-size:11px;
+  color:#c3dadd;
+}
+
+.ws-photo-location h3 {
+  font-size:18px;
+  margin:6px 0 0;
+  font-weight:400;
+}
+
+.ws-photo-location .ws-round-button {
+  position:static;
+  margin-inline-start:auto;
+  flex-shrink:0;
+}
+
+.ws-review-card {
+  padding:38px;
+  min-height:420px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:30px;
+  border-radius:22px;
+  border:1px solid #ffffff26;
+  background:linear-gradient(
+    145deg,
+    #a3c2cb18,
+    #071d284a
+  );
+  backdrop-filter:blur(25px);
+}
+
+.ws-review-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.ws-review-top>svg {
+  color:#e9cf95;
+  opacity:.8;
+}
+
+.ws-review-category {
+  color:#e9cf95;
+  letter-spacing:2px;
+  font-size:9px;
+}
+
+.ws-review-text h3 {
+  font-size:clamp(26px,3.1vw,40px);
+  font-weight:400;
+  letter-spacing:-1px;
+  line-height:1.2;
+  margin:16px 0;
+}
+
+.ws-review-text p {
+  color:#cfdee2;
+  font-size:14px;
+  line-height:1.95;
+  margin:0;
+}
+
+.ws-review-person {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border-top:1px solid #ffffff20;
+  padding-top:25px;
+}
+
+.ws-review-avatar {
+  width:46px;
+  height:46px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:linear-gradient(
+    145deg,#527e85,#244952
+  );
+  color:#ecf5f2;
+  border:1px solid #ffffff30;
+  font-size:12px;
+  flex-shrink:0;
+}
+
+.ws-review-person strong,
+.ws-review-person small {
+  display:block;
+}
+
+.ws-review-person strong {
+  font-size:13px;
+  font-weight:500;
+}
+
+.ws-review-person small {
+  color:#abc4cb;
+  font-size:11px;
+  margin-top:5px;
+}
+
+.ws-demo-label {
+  margin-inline-start:auto;
+  font-size:10px;
+  color:#aec2c7;
+  white-space:nowrap;
+}
+
+.ws-review-controls {
+  display:flex;
+  align-items:center;
+  gap:25px;
+  margin-top:25px;
+}
+
+.ws-review-index {
+  display:flex;
+  align-items:baseline;
+  gap:8px;
+}
+
+.ws-review-index strong {
+  font-size:27px;
+  font-weight:400;
+}
+
+.ws-review-index span {
+  color:#b5cbd0;
+  font-size:12px;
+}
+
+.ws-progress {
+  display:flex;
+  flex:1;
+  gap:7px;
+}
+
+.ws-progress button {
+  flex:1;
+  height:4px;
+  background:#ffffff25;
+  border-radius:10px;
+  padding:0;
+  transition:background .3s;
+}
+
+.ws-progress button.active {
+  background:#e9cf95;
+}
+
+.ws-arrows {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.ws-arrows button {
+  width:47px;
+  height:47px;
+  display:grid;
+  place-items:center;
+  border:1px solid #ffffff40;
+  border-radius:50%;
+  color:#fff;
+  background:#ffffff0b;
+  transition:background .25s,color .25s;
+}
+
+.ws-arrows button:hover {
+  background:#e9cf95;
+  color:#152f38;
+}
+
+.ws-review-thumbnails {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:12px;
+  margin-top:25px;
+}
+
+.ws-thumbnail {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:11px;
+  border-radius:13px;
+  border:1px solid #ffffff16;
+  background:#ffffff08;
+  color:#f1f7f4;
+  text-align:start;
+  transition:background .25s,border-color .25s;
+  min-width:0;
+}
+
+.ws-thumbnail.active {
+  background:#ffffff12;
+  border-color:#e9cf9580;
+}
+
+.ws-thumbnail:hover {
+  background:#ffffff16;
+}
+
+.ws-thumbnail-image {
+  width:66px;
+  height:51px;
+  flex-shrink:0;
+  border-radius:8px;
+  background-size:cover;
+  background-position:center;
+  background-color:#315761;
+}
+
+.ws-thumbnail strong,
+.ws-thumbnail small {
+  display:block;
+  font-size:11px;
+}
+
+.ws-thumbnail small {
+  margin-top:6px;
+  color:#a5bec5;
+  font-size:10px;
+}
+
+.ws-thumbnail>svg {
+  flex-shrink:0;
+  margin-inline-start:auto;
+  color:#e9cf95;
+}
+
+@keyframes ws-review-in {
+  from {
+    opacity:0;
+    transform:translateY(10px);
+  }
+  to {
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+/* LIGHT MODE */
+
+.wn-light .ws-benefit {
+  background:
+    radial-gradient(
+      ellipse at top right,
+      #c3e4d950,
+      transparent 75%
+    ),
+    #ffffff;
+}
+
+.wn-light .ws-feature-icon {
+  background:#e7efea;
+  color:#957137;
+}
+
+.wn-light .ws-stories {
+  background:#dce9e6;
+  color:#16373e;
+
+  --wn-accent:#947137;
+  --wn-muted:#536f75;
+  --wn-border:#25485225;
+}
+
+.wn-light .ws-stories-background {
+  background:
+    linear-gradient(
+      145deg,
+      #d7e7e5e8,
+      #aec9cbe0
+    ),
+    url('/images/nexa-landing-forest.jpg')
+    center/cover;
+}
+
+.wn-light .ws-review-card {
+  background:#ffffffb5;
+  border-color:#ffffffb0;
+}
+
+.wn-light .ws-review-text p,
+.wn-light .ws-review-person small,
+.wn-light .ws-demo-label,
+.wn-light .ws-review-index span {
+  color:#567078;
+}
+
+.wn-light .ws-review-category,
+.wn-light .ws-review-top>svg,
+.wn-light .ws-stars {
+  color:#98733c;
+}
+
+.wn-light .ws-review-person {
+  border-color:#25485220;
+}
+
+.wn-light .ws-review-photo {
+  color:white;
+}
+
+.wn-light .ws-progress button {
+  background:#315f6725;
+}
+
+.wn-light .ws-progress button.active {
+  background:#98733c;
+}
+
+.wn-light .ws-arrows button {
+  border-color:#315f6740;
+  background:#ffffff70;
+  color:#234950;
+}
+
+.wn-light .ws-thumbnail {
+  background:#ffffff50;
+  color:#254852;
+  border-color:#25485220;
+}
+
+.wn-light .ws-thumbnail small {
+  color:#567078;
+}
+
+.wn-light .ws-thumbnail.active {
+  background:#ffffffb5;
+  border-color:#98733c80;
+}
+
+.wn-light .ws-thumbnail>svg {
+  color:#98733c;
+}
+
+/* PERSIAN RTL */
+
+.ws-benefits[dir="rtl"],
+.ws-stories[dir="rtl"] {
+  text-align:right;
+}
+
+html[lang="fa"] .ws-heading h2,
+html[lang="fa"] .ws-benefit h3,
+html[lang="fa"] .ws-nature-content h3,
+html[lang="fa"] .ws-slow-content h3,
+html[lang="fa"] .ws-review-text h3 {
+  letter-spacing:0;
+  line-height:1.65;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1000px) {
+  .ws-bento {
+    grid-template-rows:290px 290px 230px;
+  }
+
+  .ws-benefit {
+    padding:23px;
+  }
+
+  .ws-review-card {
+    padding:26px;
+  }
+
+  .ws-thumbnail-image {
+    width:45px;
+    height:45px;
+  }
+}
+
+@media(max-width:750px) {
+
+  .ws-heading {
+    flex-direction:column;
+    align-items:flex-start;
+    gap:20px;
+  }
+
+  .ws-heading>p {
+    max-width:none;
+  }
+
+  .ws-benefits {
+    padding-top:55px;
+    padding-bottom:55px;
+  }
+
+  .ws-bento {
+    grid-template-columns:1fr 1fr;
+    grid-template-rows:460px auto 230px;
+    gap:12px;
+  }
+
+  .ws-nature {
+    grid-column:1/-1;
+    grid-row:1;
+  }
+
+  .ws-benefit {
+    min-height:260px;
+    padding:17px;
+  }
+
+  .ws-benefit-top {
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .ws-review-layout {
+    grid-template-columns:1fr;
+  }
+
+  .ws-review-photo {
+    min-height:330px;
+  }
+
+  .ws-review-card {
+    min-height:330px;
+  }
+
+  .ws-stories {
+    margin-inline:8px;
+    padding:40px 0;
+  }
+
+  .ws-review-thumbnails {
+    grid-template-columns:1fr;
+  }
+
+  .ws-benefits-footer {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+}
+
+@media(max-width:480px) {
+
+  .ws-bento {
+    grid-template-columns:1fr;
+    grid-template-rows:420px auto auto 250px;
+  }
+
+  .ws-nature-content {
+    inset-inline:23px;
+    bottom:25px;
+  }
+
+  .ws-benefit {
+    min-height:235px;
+  }
+
+  .ws-benefit-top {
+    flex-direction:row;
+  }
+
+  .ws-slow-content {
+    inset-inline-start:20px;
+    inset-inline-end:20px;
+    bottom:20px;
+    align-items:flex-start;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .ws-review-card {
+    padding:22px;
+  }
+
+  .ws-review-controls {
+    gap:12px;
+  }
+
+  .ws-arrows button {
+    width:39px;
+    height:39px;
+  }
+
+  .ws-review-person {
+    flex-wrap:wrap;
+  }
+
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .ws-benefits *,
+  .ws-stories * {
+    animation:none!important;
+    transition:none!important;
+  }
+}

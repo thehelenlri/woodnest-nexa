@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.git/
+.vercel/
+.env
+.env.*
+.nexa-backups/
+.nexa-*-install/
+*.bak
+*.backup
+*.tsx.*backup*
+*.css.*backup*
+install-*.mjs
+remove-*.mjs
